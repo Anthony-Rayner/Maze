@@ -13,6 +13,7 @@ namespace Maze
 
             const string startChar = "O";
             const string endChar = "E";
+            const string incompleteEndChar = "e";
 
             // Text file locating.
             int numberOfLevels = File.ReadAllLines(levelData).Length / 8;
@@ -27,6 +28,10 @@ namespace Maze
             List<Entity> entities = GetEntities(levelData, levelNumber);
             Entity player = new Entity("0", startPoint.x, startPoint.y);
             entities.Add(player);
+            if (Exists(entities, "*"))
+            {
+                Replace(ref tiles, endChar, incompleteEndChar);
+            }
 
             while (true)
             {
@@ -79,12 +84,16 @@ namespace Maze
                     player.position = startPoint;
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
+                    if (Exists(entities, "*"))
+                    {
+                        Replace(ref tiles, endChar, incompleteEndChar);
+                    }
                 }
 
-                player.Move(moveAmount, tiles);
+                player.Move(moveAmount, tiles, ref entities);
 
                 // Check if player has beaten the level.
-                if (Equals(player.position, endPoint))
+                if (Equals(player.position, endPoint) && tiles[player.position.x, player.position.y] == "E")
                 {
                     levelNumber += 1;
                     if (levelNumber > numberOfLevels)
@@ -99,6 +108,10 @@ namespace Maze
                         startPoint = FindTile(tiles, startChar);
                         endPoint = FindTile(tiles, endChar);
                         player.position = startPoint;
+                        if (Exists(entities, "*"))
+                        {
+                            Replace(ref tiles, endChar, incompleteEndChar);
+                        }
                     }
                 }
             }
@@ -228,12 +241,40 @@ namespace Maze
         }
 
 
+        static bool Exists(List<Entity> entities, string sprite)
+        {
+            foreach (Entity entity in entities)
+            {
+                if (entity.sprite == sprite)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+
+        static void Replace(ref string[,] tiles, string before, string after)
+        {
+            for (int x = 0; x < tiles.GetLength(0); x++)
+            {
+                for (int y = 0; y < tiles.GetLength(1); y++)
+                {
+                    if (tiles[x, y] == before)
+                    {
+                        tiles[x, y] = after;
+                    }
+                }
+            }
+        }
+
+
         class Entity
         {
             public string sprite;
             public Vec2 position = new Vec2(0, 0);
 
-            public void Move(Vec2 amount, string[,] tiles)
+            public void Move(Vec2 amount, string[,] tiles, ref List<Entity> entities)
             {
                 position.x += amount.x;
                 position.y += amount.y;
@@ -262,6 +303,7 @@ namespace Maze
                     position.x -= amount.x;
                     position.y -= amount.y;
                 }
+                // Let player use push blocks.
                 else if (tiles[position.x, position.y] == "░")
                 {
                     if (CanPush(tiles, position, amount))
@@ -272,6 +314,21 @@ namespace Maze
                     {
                         position.x -= amount.x;
                         position.y -= amount.y;
+                    }
+                }
+                // Let player collect stars.
+                else
+                {
+                    for (int i = 0; i < entities.Count; i++)
+                    {
+                        Entity entity = entities[i];
+                        // Check if it is a star on the same space.
+                        if (Equals(position, entity.position) && entity.sprite == "*")
+                        {
+                            // Consume the star.
+                            entities.Remove(entity);
+                            i--;
+                        }
                     }
                 }
             }
