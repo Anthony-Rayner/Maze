@@ -14,8 +14,11 @@ namespace Maze
             const string startChar = "O";
             const string endChar = "E";
 
+            // Text file locating.
             int numberOfLevels = File.ReadAllLines(levelData).Length / 8;
             int levelNumber = 1;
+
+            // Set up level terrain (including flags).
             string[,] tiles = GetTiles(levelData, levelNumber);
             Vec2 startPoint = FindTile(tiles, startChar);
             Vec2 endPoint = FindTile(tiles, endChar);
@@ -160,7 +163,7 @@ namespace Maze
                     string tile = Convert.ToString(lines[y][x]);
                     if (tile == "*")
                     {
-                        entities.Add(new Entity("*", x, y));
+                        entities.Add(new Entity("*", x, y % 8)); 
                     }
                 }
             }
