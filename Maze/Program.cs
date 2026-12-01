@@ -212,7 +212,7 @@ namespace Maze
                 for (int x = 0; x < tiles.GetLength(0); x++)
                 {
                     string entitySprite = IsEntityInSpace(entities, x, y);
-                    if (entitySprite == "")
+                    if (entitySprite == "" || (entitySprite == "*" && tiles[x, y] == "░"))
                     {
                         Console.Write(tiles[x, y]);
                     }
