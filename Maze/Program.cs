@@ -310,22 +310,23 @@ namespace Maze
                     position.x -= amount.x;
                     position.y -= amount.y;
                 }
-                // Let player use push blocks.
-                else if (tiles[position.x, position.y] == "░")
-                {
-                    if (CanPush(tiles, position, amount))
-                    {
-                        Push(tiles, position, amount);
-                    }
-                    else
-                    {
-                        position.x -= amount.x;
-                        position.y -= amount.y;
-                    }
-                }
-                // Let player collect stars.
                 else
                 {
+                    // Let player use push blocks.
+                    if (tiles[position.x, position.y] == "░")
+                    {
+                        if (CanPush(tiles, position, amount))
+                        {
+                            Push(tiles, position, amount);
+                        }
+                        else
+                        {
+                            position.x -= amount.x;
+                            position.y -= amount.y;
+                        }
+                    }
+
+                    // Let the player collect stars.
                     for (int i = 0; i < entities.Count; i++)
                     {
                         Entity entity = entities[i];
