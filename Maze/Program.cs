@@ -14,6 +14,7 @@ namespace Maze
             const string startChar = "O";
             const string endChar = "E";
             const string incompleteEndChar = "e";
+            const string starChar = "*";
 
             // Text file locating.
             int numberOfLevels = File.ReadAllLines(levelData).Length / 8;
@@ -90,7 +91,7 @@ namespace Maze
                     }
                 }
 
-                player.Move(moveAmount, tiles, ref entities);
+                player.Move(moveAmount, ref tiles, ref entities, endChar, incompleteEndChar, starChar);
 
                 // Check if player has beaten the level.
                 if (Equals(player.position, endPoint) && tiles[player.position.x, player.position.y] == "E")
@@ -274,7 +275,7 @@ namespace Maze
             public string sprite;
             public Vec2 position = new Vec2(0, 0);
 
-            public void Move(Vec2 amount, string[,] tiles, ref List<Entity> entities)
+            public void Move(Vec2 amount, ref string[,] tiles, ref List<Entity> entities, string endChar, string incompleteEndChar, string starChar)
             {
                 position.x += amount.x;
                 position.y += amount.y;
@@ -323,11 +324,17 @@ namespace Maze
                     {
                         Entity entity = entities[i];
                         // Check if it is a star on the same space.
-                        if (Equals(position, entity.position) && entity.sprite == "*")
+                        if (Equals(position, entity.position) && entity.sprite == starChar)
                         {
                             // Consume the star.
                             entities.Remove(entity);
                             i--;
+
+                            // Check if all stars have been consumed.
+                            if (!Exists(entities, starChar))
+                            {
+                                Replace(ref tiles, incompleteEndChar, endChar);
+                            }
                         }
                     }
                 }
