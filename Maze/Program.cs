@@ -62,6 +62,12 @@ namespace Maze
                 else if (key == 'r')
                 {
                     tiles = GetTiles(levelData, levelNumber);
+                    entities = GetEntities(levelData, levelNumber);
+                    entities.Add(player);
+                    if (Exists(entities, "*"))
+                    {
+                        Replace(ref tiles, endChar, incompleteEndChar);
+                    }
                     player.position = startPoint;
                 }
                 // Debug mode.
