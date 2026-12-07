@@ -1,4 +1,6 @@
-﻿using System.Net;
+﻿using Microsoft.Win32.SafeHandles;
+using System.Net;
+using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 
 namespace Maze
@@ -15,6 +17,7 @@ namespace Maze
             const string endChar = "E";
             const string incompleteEndChar = "e";
             const string starChar = "*";
+
 
             // Text file locating.
             int numberOfLevels = File.ReadAllLines(levelData).Length / 8;
@@ -97,7 +100,7 @@ namespace Maze
                     }
                 }
 
-                player.Move(moveAmount, ref tiles, ref entities, endChar, incompleteEndChar, starChar);
+                player.Move(moveAmount, ref tiles, ref entities, endChar, incompleteEndChar, starChar, levelNumber);
 
                 // Check if player has beaten the level.
                 if (Equals(player.position, endPoint) && tiles[player.position.x, player.position.y] == "E")
@@ -162,6 +165,10 @@ namespace Maze
                     {
                         tiles[x, y % 8] = ".";
                     }
+                    else if (tile == "S")
+                    {
+                        tiles[x, y % 8] = "▓";
+                    }
                     else
                     {
                         tiles[x, y % 8] = tile;
@@ -184,6 +191,10 @@ namespace Maze
                     if (tile == "*")
                     {
                         entities.Add(new Entity("*", x, y % 8)); 
+                    }
+                    else if (tile == "S")
+                    {
+                        entities.Add(new Secret(levelNumber, x, y % 8));
                     }
                 }
             }
@@ -276,12 +287,12 @@ namespace Maze
         }
 
 
-        class Entity
+        public class Entity
         {
             public string sprite;
             public Vec2 position = new Vec2(0, 0);
 
-            public void Move(Vec2 amount, ref string[,] tiles, ref List<Entity> entities, string endChar, string incompleteEndChar, string starChar)
+            public void Move(Vec2 amount, ref string[,] tiles, ref List<Entity> entities, string endChar, string incompleteEndChar, string starChar, int levelNumber)
             {
                 position.x += amount.x;
                 position.y += amount.y;
@@ -305,7 +316,7 @@ namespace Maze
                 }
 
                 // Collide player with walls.
-                if (tiles[position.x, position.y] == "▓")
+                if (tiles[position.x, position.y] == "▓" && !(levelNumber == 1 && position.x == 13 && position.y == 7))
                 {
                     position.x -= amount.x;
                     position.y -= amount.y;
@@ -350,8 +361,21 @@ namespace Maze
             public Entity(string sprite, int x, int y)
             {
                 this.sprite = sprite;
-                this.position.x = x;
-                this.position.y = y;
+                position.x = x;
+                position.y = y;
+            }
+        }
+
+
+        public class Secret : Entity
+        {
+            new public string sprite = "▓";
+            public int levelNumber;
+
+            public Secret(int levelNumber, int x, int y)
+            {
+                position.x = x;
+                position.y = y;
             }
         }
 
@@ -398,6 +422,6 @@ namespace Maze
         }
 
 
-        record struct Vec2(int x, int y);
+        public record struct Vec2(int x, int y);
     }
 }
