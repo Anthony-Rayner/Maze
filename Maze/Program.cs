@@ -92,6 +92,7 @@ namespace Maze
                     startPoint = FindTile(tiles, startChar);
                     endPoint = FindTile(tiles, endChar);
                     player.position = startPoint;
+                    player.levelNumber = levelNumber;
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
                     if (Exists(entities, "*"))
@@ -118,6 +119,7 @@ namespace Maze
                         startPoint = FindTile(tiles, startChar);
                         endPoint = FindTile(tiles, endChar);
                         player.position = startPoint;
+                        player.levelNumber = levelNumber;
                         if (Exists(entities, "*"))
                         {
                             Replace(ref tiles, endChar, incompleteEndChar);
