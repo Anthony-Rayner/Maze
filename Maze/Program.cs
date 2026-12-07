@@ -30,7 +30,7 @@ namespace Maze
 
             // Set up entities (including player). 
             List<Entity> entities = GetEntities(levelData, levelNumber);
-            Entity player = new Entity("0", startPoint.x, startPoint.y);
+            Entity player = new Entity(levelNumber, "0", startPoint.x, startPoint.y);
             entities.Add(player);
             if (Exists(entities, "*"))
             {
@@ -190,11 +190,11 @@ namespace Maze
                     string tile = Convert.ToString(lines[y][x]);
                     if (tile == "*")
                     {
-                        entities.Add(new Entity("*", x, y % 8)); 
+                        entities.Add(new Entity(levelNumber, "*", x, y % 8)); 
                     }
                     else if (tile == "S")
                     {
-                        entities.Add(new Secret(levelNumber, x, y % 8));
+                        entities.Add(new Entity(levelNumber, "▓", x, y % 8));
                     }
                 }
             }
@@ -289,6 +289,7 @@ namespace Maze
 
         public class Entity
         {
+            public int levelNumber;
             public string sprite;
             public Vec2 position = new Vec2(0, 0);
 
@@ -358,22 +359,10 @@ namespace Maze
                 }
             }
 
-            public Entity(string sprite, int x, int y)
+            public Entity(int levelNumber, string sprite, int x, int y)
             {
+                this.levelNumber = levelNumber;
                 this.sprite = sprite;
-                position.x = x;
-                position.y = y;
-            }
-        }
-
-
-        public class Secret : Entity
-        {
-            new public string sprite = "▓";
-            public int levelNumber;
-
-            public Secret(int levelNumber, int x, int y)
-            {
                 position.x = x;
                 position.y = y;
             }
