@@ -18,6 +18,8 @@ namespace Maze
             const string incompleteEndChar = "e";
             const string starChar = "*";
 
+            Vec2 anyPos = new Vec2(-1, -1);
+
 
             // Text file locating.
             int numberOfLevels = File.ReadAllLines(levelData).Length / 8;
@@ -32,7 +34,7 @@ namespace Maze
             List<Entity> entities = GetEntities(levelData, levelNumber);
             Entity player = new Entity(levelNumber, "0", startPoint.x, startPoint.y);
             entities.Add(player);
-            if (Exists(entities, "*"))
+            if (Exists(entities, "*", anyPos))
             {
                 Replace(ref tiles, endChar, incompleteEndChar);
             }
@@ -67,7 +69,7 @@ namespace Maze
                     tiles = GetTiles(levelData, levelNumber);
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
-                    if (Exists(entities, "*"))
+                    if (Exists(entities, "*", anyPos))
                     {
                         Replace(ref tiles, endChar, incompleteEndChar);
                     }
@@ -95,7 +97,7 @@ namespace Maze
                     player.levelNumber = levelNumber;
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
-                    if (Exists(entities, "*"))
+                    if (Exists(entities, "*", anyPos))
                     {
                         Replace(ref tiles, endChar, incompleteEndChar);
                     }
@@ -120,7 +122,7 @@ namespace Maze
                         endPoint = FindTile(tiles, endChar);
                         player.position = startPoint;
                         player.levelNumber = levelNumber;
-                        if (Exists(entities, "*"))
+                        if (Exists(entities, "*", anyPos))
                         {
                             Replace(ref tiles, endChar, incompleteEndChar);
                         }
@@ -260,14 +262,24 @@ namespace Maze
             return a.x == b.x && a.y == b.y;
         }
 
-
-        static bool Exists(List<Entity> entities, string sprite)
+        static bool Equals(Entity e1, Entity e2)
         {
+            return e1.levelNumber == e2.levelNumber && Equals(e1.position, e2.position);
+        }
+
+
+        static bool Exists(List<Entity> entities, string sprite, Vec2 position)
+        {
+            bool anyPosition = Equals(position, new Vec2(-1, -1));
+
             foreach (Entity entity in entities)
             {
                 if (entity.sprite == sprite)
                 {
-                    return true;
+                    if (Equals(entity.position, position) || anyPosition)
+                    {
+                        return true;
+                    }
                 }
             }
             return false;
@@ -297,6 +309,8 @@ namespace Maze
 
             public void Move(Vec2 amount, ref string[,] tiles, ref List<Entity> entities, string endChar, string incompleteEndChar, string starChar, int levelNumber)
             {
+                Vec2 anyPosition = new Vec2(-1, -1);
+
                 position.x += amount.x;
                 position.y += amount.y;
 
@@ -352,7 +366,7 @@ namespace Maze
                             i--;
 
                             // Check if all stars have been consumed.
-                            if (!Exists(entities, starChar))
+                            if (!Exists(entities, starChar, anyPosition))
                             {
                                 Replace(ref tiles, incompleteEndChar, endChar);
                             }
