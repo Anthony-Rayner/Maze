@@ -34,7 +34,7 @@ namespace Maze
             List<Entity> entities = GetEntities(levelData, levelNumber);
             Entity player = new Entity(levelNumber, "0", startPoint.x, startPoint.y);
             entities.Add(player);
-            if (Exists(entities, "*", anyPos))
+            if (Exists(entities, "*", anyPos, levelNumber))
             {
                 Replace(ref tiles, endChar, incompleteEndChar);
             }
@@ -69,7 +69,7 @@ namespace Maze
                     tiles = GetTiles(levelData, levelNumber);
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
-                    if (Exists(entities, "*", anyPos))
+                    if (Exists(entities, "*", anyPos, levelNumber))
                     {
                         Replace(ref tiles, endChar, incompleteEndChar);
                     }
@@ -97,7 +97,7 @@ namespace Maze
                     player.levelNumber = levelNumber;
                     entities = GetEntities(levelData, levelNumber);
                     entities.Add(player);
-                    if (Exists(entities, "*", anyPos))
+                    if (Exists(entities, "*", anyPos, levelNumber))
                     {
                         Replace(ref tiles, endChar, incompleteEndChar);
                     }
@@ -122,7 +122,7 @@ namespace Maze
                         endPoint = FindTile(tiles, endChar);
                         player.position = startPoint;
                         player.levelNumber = levelNumber;
-                        if (Exists(entities, "*", anyPos))
+                        if (Exists(entities, "*", anyPos, levelNumber))
                         {
                             Replace(ref tiles, endChar, incompleteEndChar);
                         }
@@ -268,7 +268,7 @@ namespace Maze
         }
 
 
-        static bool Exists(List<Entity> entities, string sprite, Vec2 position)
+        static bool Exists(List<Entity> entities, string sprite, Vec2 position, int levelNumber)
         {
             bool anyPosition = Equals(position, new Vec2(-1, -1));
 
@@ -333,7 +333,7 @@ namespace Maze
                 }
 
                 // Collide player with walls.
-                if (tiles[position.x, position.y] == "▓" && !(levelNumber == 1 && position.x == 13 && position.y == 7))
+                if (tiles[position.x, position.y] == "▓" && !Exists(entities, "▓", position, levelNumber))
                 {
                     position.x -= amount.x;
                     position.y -= amount.y;
@@ -366,7 +366,7 @@ namespace Maze
                             i--;
 
                             // Check if all stars have been consumed.
-                            if (!Exists(entities, starChar, anyPosition))
+                            if (!Exists(entities, starChar, anyPosition, levelNumber))
                             {
                                 Replace(ref tiles, incompleteEndChar, endChar);
                             }
