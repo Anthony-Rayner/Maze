@@ -173,6 +173,10 @@ namespace Maze
                     {
                         tiles[x, y % 8] = "▓";
                     }
+                    else if (tile == "W")
+                    {
+                        tiles[x, y % 8] = ".";
+                    }
                     else
                     {
                         tiles[x, y % 8] = tile;
@@ -198,7 +202,11 @@ namespace Maze
                     }
                     else if (tile == "S")
                     {
-                        entities.Add(new Entity(levelNumber, "▓", x, y % 8));
+                        entities.Add(new Entity(levelNumber, "S", x, y % 8));
+                    }
+                    else if (tile == "W")
+                    {
+                        entities.Add(new Entity(levelNumber, "W", x, y % 8));
                     }
                 }
             }
@@ -233,7 +241,14 @@ namespace Maze
                     }
                     else
                     {
-                        Console.Write(entitySprite);
+                        if (entitySprite == "S" || entitySprite == "W")
+                        {
+                            Console.Write("▓");
+                        }
+                        else
+                        {
+                            Console.Write(entitySprite);
+                        }
                     }
                 }
                 Console.Write("▓|\n");
@@ -254,6 +269,19 @@ namespace Maze
                 }
             }
             return "";
+        }
+
+
+        static void RemoveEntityType(ref List<Entity> entities, string sprite)
+        {
+            for (int i = 0; i < entities.Count; i++)
+            {
+                if (entities[i].sprite == sprite)
+                {
+                    entities.RemoveAt(i);
+                    i -= 1;
+                }
+            }
         }
 
 
@@ -333,7 +361,7 @@ namespace Maze
                 }
 
                 // Collide player with walls.
-                if (tiles[position.x, position.y] == "▓" && !Exists(entities, "▓", position, levelNumber))
+                if (tiles[position.x, position.y] == "▓" && !Exists(entities, "S", position, levelNumber))
                 {
                     position.x -= amount.x;
                     position.y -= amount.y;
@@ -372,6 +400,12 @@ namespace Maze
                             }
                         }
                     }
+                }
+
+                // Check if found secret.
+                if (Exists(entities, "S", position, levelNumber))
+                {
+
                 }
             }
 
