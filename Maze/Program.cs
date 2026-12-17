@@ -36,7 +36,7 @@ namespace Maze
             entities.Add(player);
             if (Exists(entities, "*", anyPos, levelNumber))
             {
-                Replace(ref tiles, endChar, incompleteEndChar);
+                Replace(ref tiles, endChar, incompleteEndChar, anyPos);
             }
 
             while (true)
@@ -71,7 +71,7 @@ namespace Maze
                     entities.Add(player);
                     if (Exists(entities, "*", anyPos, levelNumber))
                     {
-                        Replace(ref tiles, endChar, incompleteEndChar);
+                        Replace(ref tiles, endChar, incompleteEndChar, anyPos);
                     }
                     player.position = startPoint;
                 }
@@ -99,7 +99,7 @@ namespace Maze
                     entities.Add(player);
                     if (Exists(entities, "*", anyPos, levelNumber))
                     {
-                        Replace(ref tiles, endChar, incompleteEndChar);
+                        Replace(ref tiles, endChar, incompleteEndChar, anyPos);
                     }
                 }
 
@@ -124,7 +124,7 @@ namespace Maze
                         player.levelNumber = levelNumber;
                         if (Exists(entities, "*", anyPos, levelNumber))
                         {
-                            Replace(ref tiles, endChar, incompleteEndChar);
+                            Replace(ref tiles, endChar, incompleteEndChar, anyPos);
                         }
                     }
                 }
@@ -314,13 +314,15 @@ namespace Maze
         }
 
 
-        static void Replace(ref string[,] tiles, string before, string after)
+        static void Replace(ref string[,] tiles, string before, string after, Vec2 position)
         {
+            bool anyPosition = Equals(position, new Vec2(-1, -1));
+
             for (int x = 0; x < tiles.GetLength(0); x++)
             {
                 for (int y = 0; y < tiles.GetLength(1); y++)
                 {
-                    if (tiles[x, y] == before)
+                    if (tiles[x, y] == before && (Equals(new Vec2(x, y), position) || anyPosition))
                     {
                         tiles[x, y] = after;
                     }
@@ -396,7 +398,7 @@ namespace Maze
                             // Check if all stars have been consumed.
                             if (!Exists(entities, starChar, anyPosition, levelNumber))
                             {
-                                Replace(ref tiles, incompleteEndChar, endChar);
+                                Replace(ref tiles, incompleteEndChar, endChar, anyPosition);
                             }
                         }
                     }
@@ -405,6 +407,7 @@ namespace Maze
                 // Check if found secret.
                 if (Exists(entities, "S", position, levelNumber))
                 {
+                    Replace(ref tiles, "▓", ".", position);
                     Eradicate(ref entities, "S");
                     Eradicate(ref entities, "W");
                 }
