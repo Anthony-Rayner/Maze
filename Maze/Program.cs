@@ -272,7 +272,7 @@ namespace Maze
         }
 
 
-        static void RemoveEntityType(ref List<Entity> entities, string sprite)
+        static void Eradicate(ref List<Entity> entities, string sprite)
         {
             for (int i = 0; i < entities.Count; i++)
             {
@@ -405,7 +405,8 @@ namespace Maze
                 // Check if found secret.
                 if (Exists(entities, "S", position, levelNumber))
                 {
-
+                    Eradicate(ref entities, "S");
+                    Eradicate(ref entities, "W");
                 }
             }
 
